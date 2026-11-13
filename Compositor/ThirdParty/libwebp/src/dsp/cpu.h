@@ -43,6 +43,15 @@
 #define __has_builtin(x) 0
 #endif
 
+// This vendored subset of libwebp ships only the C and NEON code (Compositor's official builds are Apple silicon).
+// On an Intel Mac the x86 dispatch below would call SSE2/SSE4.1/AVX2 routines whose *_sse2.c/*_sse41.c/asm files
+// aren't part of the subset, so linking the app failed with undefined _VP8DspInitSSE2/_InitSharpYuvSSE2 and friends.
+// Turning the x86 dispatch off falls back to the C implementations.
+#if defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86)
+#define WEBP_NO_X86_SIMD 1
+#endif
+
+#if !defined(WEBP_NO_X86_SIMD)
 //------------------------------------------------------------------------------
 // x86 defines.
 
@@ -97,6 +106,8 @@
 #undef WEBP_MSC_AVX2
 #undef WEBP_MSC_SSE41
 #undef WEBP_MSC_SSE2
+
+#endif  // !WEBP_NO_X86_SIMD
 
 //------------------------------------------------------------------------------
 // Arm defines.
