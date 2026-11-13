@@ -62,6 +62,9 @@ import Metal
         guard !area.isNull, area.width >= 1, area.height >= 1 else { return }
         let x = Int(area.minX), y = Int(area.minY)
         let start = data.advanced(by: y * pixels.bytesPerRow + x * pixels.bitsPerPixel / 8)
+        // On an Intel Mac's discrete GPU the CPU doesn't see a .shared texture's GPU writes until it's synchronized;
+        // without this a Smudge or Liquify stroke reads back as it was before the dabs.
+        synchronizeForCPURead(texture, device: renderer.device, queue: renderer.queue)
         texture.getBytes(start, bytesPerRow: pixels.bytesPerRow,
                          from: MTLRegionMake2D(x, y, Int(area.width), Int(area.height)), mipmapLevel: 0)
     }

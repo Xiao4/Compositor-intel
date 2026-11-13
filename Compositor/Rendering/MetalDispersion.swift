@@ -100,6 +100,7 @@ nonisolated final class MetalDispersion: @unchecked Sendable {
         command.commit()
         command.waitUntilCompleted()
         guard command.status == .completed else { throw command.error ?? ExportError.render }
+        synchronizeForCPURead(destination, device: device, queue: queue)
         destination.getBytes(data, bytesPerRow: pixels.bytesPerRow, from: region, mipmapLevel: 0)
     }
 

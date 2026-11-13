@@ -115,6 +115,8 @@ import Testing
                                 colorSpace: renderer.space)
         buffer.commit(); buffer.waitUntilCompleted()
         var gpu = [UInt8](repeating: 0, count: width * height * 4)
+        // An Intel Mac's discrete GPU doesn't show the CPU what it wrote to a shared texture until it's synchronized.
+        synchronizeForCPURead(texture, device: renderer.device, queue: renderer.queue)
         texture.getBytes(&gpu, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
 
         let reference = cpu.data!.assumingMemoryBound(to: UInt8.self)
