@@ -11,7 +11,7 @@
       <link>https://github.com/Xiao4/Compositor-intel/releases/tag/v2.2.1-intel</link>
       <changes><![CDATA[Compositor 2.2.1 for Intel Macs (x86_64), macOS 26+.
 In-app updates now work through this fork's own Sparkle feed.
-Includes upstream 2.1-2.2.1: faster editing/saving/PSD, up to 17x faster Camera Raw with presets, more undo on large images, MOV movie export, movie/blayer fixes, steadier toolbar and MCP fixes.]]></changes>
+Includes upstream 2.1-2.2.1: faster editing/saving/PSD, up to 17x faster Camera Raw with presets, more undo on large images, MOV movie export, movie/blur layer fixes, steadier toolbar and MCP fixes.]]></changes>
       <enclosure url="https://github.com/Xiao4/Compositor-intel/releases/download/v2.2.1-intel/Compositor-2.2.1-x86_64.dmg" sparkle:edSignature="iBaINVF1LsOtpw4Y4EjgQQM6X5KP83XBQHLPoYdUioRiGvlniDqf+Rz8DpVru8UjJlWcXY33QCSSSby8h9Z1Cw==" length="14841755" type="application/octet-stream"/>
     </item>
   </channel>
