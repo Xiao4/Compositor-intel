@@ -8,8 +8,9 @@
 #   1. copy the built app to intel/staging/Compositor.app
 #   2. check that it talks to THIS fork's x86_64-only Sparkle feed with the fork's EdDSA public key
 #      (never the upstream arm64-only feed), and that automatic checks are on
-#   3. expand $(PRODUCT_BUNDLE_IDENTIFIER) in Config/Compositor-Local.entitlements, re-sign the copy
-#      ad-hoc with it (sandbox + hardened runtime + disable-library-validation), keeping Sparkle enabled
+#   3. keep Xcode's good ad-hoc signature: the app gets the local entitlements, but Sparkle's nested
+#      helpers must stay without app-sandbox/bookmarks entitlements (signing them with the app's
+#      entitlements breaks the installer)
 #   4. verify signature, entitlements, Sparkle configuration and run verify-build.sh on the copy
 #
 # Output: intel/staging/Compositor.app  (pass this to intel/package.sh)
@@ -21,9 +22,6 @@ ROOT="$(cd "$SELF_DIR/.." && pwd)"
 PLISTBUDDY=/usr/libexec/PlistBuddy
 SRC="${1:-$ROOT/build/Build/Products/Release/Compositor.app}"
 STAGE_APP="$SELF_DIR/staging/Compositor.app"
-ENTS_SRC="$ROOT/Config/Compositor-Local.entitlements"
-ENTS_OUT="$SELF_DIR/staging/Compositor.entitlements"
-
 EXPECTED_FEED="https://raw.githubusercontent.com/Xiao4/Compositor-intel/intel-local/intel/appcast.xml"
 EXPECTED_PUBLIC_KEY="hVwZS4R16kr5jnk+8hp9rwQi4QN5Z8wRAVZI6SYaRGk="
 
@@ -36,10 +34,6 @@ if [[ ! -d "$SRC" ]]; then
   exit 2
 fi
 SRC="${SRC%/}"
-if [[ ! -f "$ENTS_SRC" ]]; then
-  echo "entitlements file not found: $ENTS_SRC" >&2
-  exit 2
-fi
 
 mkdir -p "$SELF_DIR/staging" "$SELF_DIR/logs"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -50,6 +44,7 @@ main() {
 FAILED=0
 pass() { echo "  PASS  $*"; }
 fail() { echo "  FAIL  $*"; FAILED=$((FAILED + 1)); }
+warn() { echo "  WARN  $*"; }
 info() { echo "        $*"; }
 section() { echo; echo "=== $* ==="; }
 
@@ -101,49 +96,54 @@ if "$PLISTBUDDY" -c "Print :SUEnableInstallerLauncherService" "$PLIST" >/dev/nul
   info "SUEnableInstallerLauncherService present"
 fi
 
-section "3. Re-sign ad-hoc with the repo's Intel entitlements"
-# Xcode expands $(PRODUCT_BUNDLE_IDENTIFIER) during ProcessProductPackaging; codesign does not.
-sed "s|\$(PRODUCT_BUNDLE_IDENTIFIER)|$BUNDLE_ID|g" "$ENTS_SRC" >"$ENTS_OUT"
-if grep -q 'PRODUCT_BUNDLE_IDENTIFIER' "$ENTS_OUT"; then
-  fail "entitlements still contain unexpanded build variables"
-else
-  pass "entitlements prepared with PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE_ID"
-fi
-plutil -lint "$ENTS_OUT" >/dev/null 2>&1 && info "entitlements plist valid" || true
-# Local ad-hoc builds have no Team ID, so hardened runtime's library validation would refuse to load
-# the embedded Sparkle framework. disable-library-validation is part of Compositor-Local.entitlements.
-if /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.disable-library-validation bool true" "$ENTS_OUT" 2>>"$LOG"; then
-  pass "ensured disable-library-validation"
-fi
-echo "        codesign --force --deep --sign - --options runtime --entitlements $ENTS_OUT $STAGE_APP"
-if codesign --force --deep --sign - --options runtime --entitlements "$ENTS_OUT" "$STAGE_APP" >>"$LOG" 2>&1; then
-  pass "ad-hoc re-sign succeeded (hardened runtime kept)"
-else
-  fail "ad-hoc re-sign failed (see $LOG)"
-fi
-
-section "4. Verify the prepared copy"
-if codesign --verify --deep --strict --verbose=2 "$STAGE_APP" >>"$LOG" 2>&1; then
-  pass "codesign --verify --deep --strict passes"
-else
-  fail "re-signed copy fails codesign verification"
-fi
+section "3. Keep Xcode's good signature; check app vs Sparkle helper entitlements"
+# intel/build.sh passes CODE_SIGN_ENTITLEMENTS=Config/Compositor-Local.entitlements and CODE_SIGN_IDENTITY=-,
+# so the built app is already ad-hoc signed with the local entitlements (sandbox + hardened runtime +
+# disable-library-validation). Do NOT run `codesign --deep --entitlements` on the app: --deep would copy
+# the app's sandbox/bookmark entitlements onto Sparkle's nested helpers too, and a sandboxed Installer.xpc
+# then fails to install updates ("Failed to gain authorization required to update target").
 ENT_DUMP="$(mktemp /tmp/compositor-ent.XXXXXX.plist)"
 if codesign -d --entitlements :- "$STAGE_APP" >"$ENT_DUMP" 2>/dev/null && [[ -s "$ENT_DUMP" ]]; then
   if plutil -p "$ENT_DUMP" 2>/dev/null | grep -q '"com.apple.security.app-sandbox" => true'; then
-    pass "App Sandbox entitlement is present after re-sign"
+    pass "App Sandbox entitlement is present on the app"
   else
-    fail "App Sandbox entitlement missing after re-sign"
+    fail "App Sandbox entitlement missing on the app"
   fi
   if plutil -p "$ENT_DUMP" 2>/dev/null | grep -q '"com.apple.security.cs.disable-library-validation" => true'; then
     pass "library validation disabled for the local ad-hoc build (Sparkle can load)"
   else
     fail "library validation is still enabled; Sparkle will fail to load"
   fi
+  if plutil -p "$ENT_DUMP" 2>/dev/null | grep -q 'com.wonderassembly.compositor-spk'; then
+    pass "Sparkle mach-lookup exceptions are present"
+  else
+    warn "Sparkle mach-lookup exceptions seem missing"
+  fi
 else
-  fail "could not read entitlements from the re-signed copy"
+  fail "could not read entitlements from the app"
 fi
 rm -f "$ENT_DUMP"
+for helper in \
+  "$STAGE_APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Installer.xpc" \
+  "$STAGE_APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc" \
+  "$STAGE_APP/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app" \
+  "$STAGE_APP/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate"; do
+  HENT="$(mktemp /tmp/compositor-hent.XXXXXX.plist)"
+  if codesign -d --entitlements :- "$helper" >"$HENT" 2>/dev/null && [[ -s "$HENT" ]] &&
+     plutil -p "$HENT" 2>/dev/null | grep -q '"com.apple.security.app-sandbox" => true'; then
+    fail "$(basename "$helper") carries the app's sandbox entitlement — Sparkle's installer will fail"
+  else
+    pass "$(basename "$helper") has no inherited app entitlements"
+  fi
+  rm -f "$HENT"
+done
+
+section "4. Verify the prepared copy"
+if codesign --verify --deep --strict --verbose=2 "$STAGE_APP" >>"$LOG" 2>&1; then
+  pass "codesign --verify --deep --strict passes"
+else
+  fail "copy fails codesign verification"
+fi
 
 if [[ "$(plutil -extract SUFeedURL raw -o - "$PLIST" 2>/dev/null || true)" == "$EXPECTED_FEED" &&
       "$(plutil -extract SUEnableAutomaticChecks raw -o - "$PLIST" 2>/dev/null || true)" == "true" &&
