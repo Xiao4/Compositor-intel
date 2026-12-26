@@ -29,3 +29,11 @@ BUILD_PLAN.md
 # Local depth-model plan, and the results it brings back (models, depth maps, reports)
 /DEPTH_MODEL_PLAN.md
 /depth-model-results/
+
+# Intel fork: local build/release outputs (artifacts go to GitHub Releases)
+/intel/staging/
+/intel/dist/
+/intel/logs/
+/intel/reports/
+/intel/screenshots/
+/intel/tools/

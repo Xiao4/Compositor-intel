@@ -2,6 +2,8 @@
 
 # Compositor
 
+> **Intel Macs:** this unofficial fork adds an x86_64 build with its own Sparkle update feed — see [INTEL.md](INTEL.md). Upstream Compositor supports Apple silicon only.
+
 Adobe Photoshop costs too much and tools like GIMP don’t feel familiar enough for me to stay in flow. That’s why I built Compositor.
 
 The goal was to create a full-featured image editor that is completely free and open source. I used to use Photoshop for compositing and post-processing, so Compositor is built around that workflow - with the tools needed to create a pixel-perfect final image.
@@ -99,7 +101,7 @@ AI apps that speak MCP, such as ChatGPT, Claude and Claude Code, can work in Com
 
 ## Requirements
 
-- macOS 26.0 or later on a Mac with Apple silicon
+- macOS 26.0 or later on a Mac with Apple silicon (this fork also builds for Intel x86_64; see [INTEL.md](INTEL.md))
 - Xcode 26 or later (to build from source)
 
 ## Translations
