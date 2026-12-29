@@ -3,16 +3,17 @@
   <channel>
     <title>Compositor (Intel x86_64)</title>
     <item>
-      <title>Version 2.2.1</title>
-      <pubDate>Sat, 26 Dec 2026 09:20:06 +0000</pubDate>
-      <sparkle:version>96</sparkle:version>
-      <sparkle:shortVersionString>2.2.1</sparkle:shortVersionString>
+      <title>Version 2.3</title>
+      <pubDate>Tue, 29 Dec 2026 17:49:21 +0000</pubDate>
+      <sparkle:version>97</sparkle:version>
+      <sparkle:shortVersionString>2.3</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/Xiao4/Compositor-intel/releases/tag/v2.2.1-intel</link>
-      <changes><![CDATA[Compositor 2.2.1 for Intel Macs (x86_64), macOS 26+.
-In-app updates now work through this fork's own Sparkle feed.
-Includes upstream 2.1-2.2.1: faster editing/saving/PSD, up to 17x faster Camera Raw with presets, more undo on large images, MOV movie export, movie/blur layer fixes, steadier toolbar and MCP fixes.]]></changes>
-      <enclosure url="https://github.com/Xiao4/Compositor-intel/releases/download/v2.2.1-intel/Compositor-2.2.1-x86_64.dmg" sparkle:edSignature="iBaINVF1LsOtpw4Y4EjgQQM6X5KP83XBQHLPoYdUioRiGvlniDqf+Rz8DpVru8UjJlWcXY33QCSSSby8h9Z1Cw==" length="14841755" type="application/octet-stream"/>
+      <link>https://github.com/Xiao4/Compositor-intel/releases/tag/v2.3-intel</link>
+      <changes><![CDATA[New Light brush for dodging, burning, and painting colored light and shadows.
+Save edits directly to original PNG and JPEG files with Cmd-S. Enable in Settings.
+Preview brush size and hardness on the canvas as you adjust them.
+Improved Crop tool behavior and fixed occasional magenta artifacts while painting.]]></changes>
+      <enclosure url="https://github.com/Xiao4/Compositor-intel/releases/download/v2.3-intel/Compositor-2.3-x86_64.dmg" sparkle:edSignature="M6eYHPhN1JP6mtLCvapkw02MLWa3zCLlAAExcEQyQxWBfrlR4guqPYr1431rl8K37Vr5SFbTSh/diyRc8ADCDg==" length="14964075" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
