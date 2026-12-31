@@ -3,17 +3,14 @@
   <channel>
     <title>Compositor (Intel x86_64)</title>
     <item>
-      <title>Version 2.3</title>
-      <pubDate>Tue, 29 Dec 2026 17:49:21 +0000</pubDate>
-      <sparkle:version>97</sparkle:version>
-      <sparkle:shortVersionString>2.3</sparkle:shortVersionString>
+      <title>Version 2.3.1</title>
+      <pubDate>Thu, 31 Dec 2026 08:32:41 +0000</pubDate>
+      <sparkle:version>98</sparkle:version>
+      <sparkle:shortVersionString>2.3.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/Xiao4/Compositor-intel/releases/tag/v2.3-intel</link>
-      <changes><![CDATA[New Light brush for dodging, burning, and painting colored light and shadows.
-Save edits directly to original PNG and JPEG files with Cmd-S. Enable in Settings.
-Preview brush size and hardness on the canvas as you adjust them.
-Improved Crop tool behavior and fixed occasional magenta artifacts while painting.]]></changes>
-      <enclosure url="https://github.com/Xiao4/Compositor-intel/releases/download/v2.3-intel/Compositor-2.3-x86_64.dmg" sparkle:edSignature="M6eYHPhN1JP6mtLCvapkw02MLWa3zCLlAAExcEQyQxWBfrlR4guqPYr1431rl8K37Vr5SFbTSh/diyRc8ADCDg==" length="14964075" type="application/octet-stream"/>
+      <link>https://github.com/Xiao4/Compositor-intel/releases/tag/v2.3.1-intel</link>
+      <changes><![CDATA[Simplified layer effect controls and reordered the effects menu for easier access.]]></changes>
+      <enclosure url="https://github.com/Xiao4/Compositor-intel/releases/download/v2.3.1-intel/Compositor-2.3.1-x86_64.dmg" sparkle:edSignature="MEYybjVhJT7aT+cH+IY/5cqsJwyEGTKegCEKuODbDYGrz+B/ThjWGSuUINSHbSWL27UO5drvZvyQdq5Hb0sqDA==" length="14960671" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
